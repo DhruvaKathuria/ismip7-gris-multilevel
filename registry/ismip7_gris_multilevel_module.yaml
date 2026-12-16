@@ -1,0 +1,93 @@
+# ISMIP7-GRIS-MULTILEVEL MODULE CONFIGURATION
+# This YAML describes the arguments and configuration needed to run the module.
+# Module repository: https://github.com/DhruvaKathuria/ismip7-gris-multilevel
+#
+# Input data archive:
+# None. The emulator (spline basis, coefficient map and 2000 posterior draws) is bundled in the
+# container image; see the module README for how it is generated.
+module_name: "ismip7-gris-multilevel"
+container_image: "ghcr.io/dhruvakathuria/ismip7-gris-multilevel:0.1.0"
+command: "main"
+uses_climate_file: true
+climate_file_required: true
+output_types: ["global"]
+arguments:
+  top_level:
+    - name: "pipeline-id"
+      type: "str"
+      source: "metadata.pipeline-id"
+      optional: true
+      help: "Unique identifier for the pipeline running this module (recorded in the output history)"
+    - name: "scenario"
+      type: "str"
+      source: "metadata.scenario"
+      transform: "scenario_name"
+      help: "Emissions scenario; selects the scenario group in the pooled climate file"
+    - name: "nsamps"
+      type: "int"
+      source: "metadata.nsamps"
+      help: "Number of samples to generate"
+    - name: "baseyear"
+      type: "int"
+      source: "metadata.baseyear"
+      help: "Year from which projections are zeroed"
+    - name: "pyear-start"
+      type: "int"
+      source: "metadata.pyear_start"
+      help: "Projection start year"
+    - name: "pyear-end"
+      type: "int"
+      source: "metadata.pyear_end"
+      help: "Projection end year"
+    - name: "pyear-step"
+      type: "int"
+      source: "metadata.pyear_step"
+      help: "Projection year step"
+  options:
+    - name: "seed"
+      type: "int"
+      source: "module_inputs.options.seed"
+      optional: false
+      default_value: 1234
+      help: "Seed for the random number generator (emulated-run assignment and posterior draws)."
+    - name: "refyear-start"
+      type: "int"
+      source: "module_inputs.options.refyear_start"
+      optional: true
+      default_value: 1850
+      help: "Start year of the period each GSAT sample is re-centred on (emulator is trained on GSAT relative to 1850-1900)."
+    - name: "refyear-end"
+      type: "int"
+      source: "module_inputs.options.refyear_end"
+      optional: true
+      default_value: 1900
+      help: "End year of the period each GSAT sample is re-centred on."
+  inputs:
+    - name: "climate-data-file"
+      type: "file"
+      source: "module_inputs.inputs.climate_data_file"
+      help: "Climate projections from the climate step (surface_temperature in climate.nc or gsat.nc)"
+      climate_step_output: "output-climate-file"
+      external_volume: true
+      mount:
+        volume: "output"
+        container_path: "/mnt/out"
+        transform: "filename"
+  outputs:
+    files:
+      - name: "output-gslr-file"
+        type: "file"
+        source: "module_inputs.outputs.output_gslr_file"
+        filename: "gslr.nc"
+        output_type: "global"
+        pass_to_total: true
+        help: "Global mean sea-level contribution from the Greenland ice sheet (budget_term icesheets, source_region gis)"
+        mount:
+          volume: "output"
+          container_path: "/mnt/out"
+          transform: "filename"
+volumes:
+  output:
+    host_path: "module_inputs.output_paths.output_dir"
+    container_path: "/mnt/out"
+    help: "Output directory; also holds the climate-step output this module reads."

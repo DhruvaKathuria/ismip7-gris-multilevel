@@ -55,7 +55,7 @@ test_that("CLI writes the FACTS GMSL layout", {
   cf <- make_climate(tempfile(fileext = ".nc"), years, g)
   out <- tempfile(fileext = ".nc")
   main(c("--climate-data-file", cf, paste0("--output-gslr-file=", out), "--nsamps=5",
-         "--pyear-start=2020", "--pyear-end=2300", "--pyear-step=20"))
+         "--pyear-start=2020", "--pyear-end=2300", "--pyear-step=20", "--pipeline-id=abc"))
   nc <- ncdf4::nc_open(out)
   on.exit(ncdf4::nc_close(nc))
   v <- nc$var$sea_level_change
@@ -67,6 +67,7 @@ test_that("CLI writes the FACTS GMSL layout", {
   expect_equal(as.vector(ncdf4::ncvar_get(nc, "year")), seq(2020, 2300, 20))
   expect_equal(ncdf4::ncatt_get(nc, 0, "scenario")$value, "ssp585")
   expect_equal(ncdf4::ncatt_get(nc, 0, "baseyear")$value, 2005)
+  expect_match(ncdf4::ncatt_get(nc, 0, "history")$value, "(pipeline abc)", fixed = TRUE)
   x <- ncdf4::ncvar_get(nc, v, collapse_degen = FALSE)
   expect_equal(dim(x), c(1L, 1L, 15L, 5L))
   expect_false(anyNA(x))

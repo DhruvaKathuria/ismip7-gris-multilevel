@@ -1,4 +1,5 @@
 cli_options <- list(
+  list(name = "pipeline-id", default = "", help = "Identifier of the FACTS pipeline/experiment run (recorded in the output history)"),
   list(name = "scenario", default = "ssp585", help = "Emissions scenario; selects the group in a pooled climate file"),
   list(name = "climate-data-file", default = NULL, help = "NetCDF4 climate-step file with surface_temperature (climate.nc or gsat.nc)"),
   list(name = "output-gslr-file", default = NULL, help = "Path to write the global sea-level projections (NetCDF4)"),
@@ -77,7 +78,7 @@ main <- function(args = commandArgs(trailingOnly = TRUE)) {
   emu <- if (nzchar(o$emulator_dir)) load_emulator(o$emulator_dir) else load_emulator()
   climate <- read_climate(o$climate_data_file, o$scenario, o$refyear_start, o$refyear_end)
   p <- project_gris(climate, emu, o$nsamps, o$seed, o$baseyear, pyears)
-  write_gmsl_projections(o$output_gslr_file, p$slc, p$years, o$scenario, o$baseyear)
+  write_gmsl_projections(o$output_gslr_file, p$slc, p$years, o$scenario, o$baseyear, o$pipeline_id)
   message(sprintf("ismip7-gris-multilevel: %d samples x %d years (%d-%d), %d emulated runs -> %s",
                   o$nsamps, length(pyears), min(pyears), max(pyears), length(emu$units), o$output_gslr_file))
   invisible(p)

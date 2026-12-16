@@ -42,6 +42,7 @@ The emulator is bundled in `inst/extdata/` (`emulator_basis.csv`, `emulator_map.
 Usage: ismip7-gris-multilevel [OPTIONS]
 
 Options:
+  --pipeline-id TEXT       Identifier of the FACTS pipeline/experiment run (recorded in the output history)
   --scenario TEXT          Emissions scenario; selects the group in a pooled climate file  [default: ssp585]
   --climate-data-file TEXT NetCDF4 climate-step file with surface_temperature (climate.nc or gsat.nc)  [required]
   --output-gslr-file TEXT  Path to write the global sea-level projections (NetCDF4)  [required]
@@ -133,8 +134,10 @@ The `just` targets are:
    smooths its `climate.nc` and `gsat.nc` output by default (`--smooth-win=19` years). Should this
    module be run with `--smooth-win=1`, or is the smoothed input acceptable?
 6. **facts-total compatibility:** the output uses the new GMSL layout (as the docs ask for new
-   modules), which facts-total does not read yet. Until it does, the module's projections won't be
-   included in totals.
+   modules), which facts-total does not read yet. In an FEB experiment, the automatic totaling step
+   (facts-total 0.2.1) fails on this file (`KeyError: No variable named 'years'`). Should the module
+   also write a legacy-layout file (`samples`, `years`, `locations`) for facts-total until it is
+   updated, or will facts-total support the new layout soon?
 7. **Base years before 2015:** projections for years before 2015 are emulated from historical GSAT
    (around 1 K, near the training edge of about 1.05 K).
 8. **Input data location:** the emulator (~3 MB) is bundled in the package and image rather than

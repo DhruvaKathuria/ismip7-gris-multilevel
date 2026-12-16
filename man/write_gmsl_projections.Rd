@@ -4,7 +4,7 @@
 \alias{write_gmsl_projections}
 \title{Write GMSL projections in the FACTS layout}
 \usage{
-write_gmsl_projections(file, slc, years, scenario, baseyear)
+write_gmsl_projections(file, slc, years, scenario, baseyear, pipeline_id = "")
 }
 \arguments{
 \item{file}{Output NetCDF path.}
@@ -14,6 +14,8 @@ write_gmsl_projections(file, slc, years, scenario, baseyear)
 \item{years}{Integer projection years.}
 
 \item{scenario, baseyear}{Recorded as global attributes.}
+
+\item{pipeline_id}{Optional FACTS pipeline ID, recorded in the `history` attribute.}
 }
 \description{
 Writes `sea_level_change` (float64, mm, relative to `baseyear`) with dimensions

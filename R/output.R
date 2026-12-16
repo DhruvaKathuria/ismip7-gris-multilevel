@@ -8,8 +8,9 @@
 #' @param slc nsamps x nyears matrix of sea-level change (mm).
 #' @param years Integer projection years.
 #' @param scenario,baseyear Recorded as global attributes.
+#' @param pipeline_id Optional FACTS pipeline ID, recorded in the `history` attribute.
 #' @export
-write_gmsl_projections <- function(file, slc, years, scenario, baseyear) {
+write_gmsl_projections <- function(file, slc, years, scenario, baseyear, pipeline_id = "") {
   stopifnot(is.matrix(slc), ncol(slc) == length(years))
   str_coord <- function(name, value) {
     d <- ncdf4::ncdim_def(name, "", 1L, create_dimvar = FALSE)
@@ -37,7 +38,8 @@ write_gmsl_projections <- function(file, slc, years, scenario, baseyear) {
     Conventions = "CF-1.11",
     title = "Global mean sea-level contribution from the Greenland ice sheet (ISMIP7 multilevel GSAT emulator)",
     source = paste("FACTS2 ismip7-gris-multilevel", ver),
-    history = paste0(format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), ": created by ismip7-gris-multilevel ", ver),
+    history = paste0(format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), ": created by ismip7-gris-multilevel ", ver,
+                     if (nzchar(pipeline_id)) paste0(" (pipeline ", pipeline_id, ")") else ""),
     scenario = scenario,
     baseyear = as.integer(baseyear)
   )
