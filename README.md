@@ -83,14 +83,19 @@ Run it on a climate file:
 
 ```shell
 docker run --rm \
-  -v /path/to/input:/mnt/shared_in:ro \
-  -v /path/to/output:/mnt/out \
+  -v ./data/input:/input/:ro \
+  -v ./data/output:/output \
   ghcr.io/<owner>/ismip7-gris-multilevel:edge \
-  --scenario ssp585 \
-  --climate-data-file /mnt/shared_in/climate.nc \
-  --output-gslr-file /mnt/out/gris_gslr.nc \
-  --nsamps 2000 --seed 1234 --baseyear 2005
+  --scenario=ssp585 \
+  --climate-data-file=/input/climate.nc \
+  --output-gslr-file=/output/gris_gslr.nc \
+  --nsamps=2000 --seed=1234 --baseyear=2005 \
+  --pyear-start=2020 --pyear-end=2300 --pyear-step=10
 ```
+
+The command-line tool takes full file paths, so it also works with the mount points FEB uses in a
+FACTS experiment: `/mnt/module_specific_in`, `/mnt/shared_in` and `/mnt/out`. Climate-step files
+are read from `/mnt/out`.
 
 ### Without Docker
 
@@ -124,14 +129,18 @@ The `just` targets are:
    appropriate?
 4. **Possible double counting:** the spread between the GCM-forced runs may partly overlap with
    FaIR's climate uncertainty.
-5. **Smoothing mismatch:** the emulator was trained on unsmoothed annual GCM GSAT, while FaIR output
-   may be smoothed.
-6. **Base years before 2015:** projections for years before 2015 are emulated from historical GSAT
+5. **Smoothing mismatch:** the emulator was trained on unsmoothed annual GCM GSAT, while fair2-climate
+   smooths its `climate.nc` and `gsat.nc` output by default (`--smooth-win=19` years). Should this
+   module be run with `--smooth-win=1`, or is the smoothed input acceptable?
+6. **facts-total compatibility:** the output uses the new GMSL layout (as the docs ask for new
+   modules), which facts-total does not read yet. Until it does, the module's projections won't be
+   included in totals.
+7. **Base years before 2015:** projections for years before 2015 are emulated from historical GSAT
    (around 1 K, near the training edge of about 1.05 K).
-7. **Input data location:** the emulator (~3 MB) is bundled in the package and image rather than
+8. **Input data location:** the emulator (~3 MB) is bundled in the package and image rather than
    published on Zenodo. Is that acceptable?
-8. **Model choice:** version 0.1.0 releases the `fit_core_gauss_nogy` fit.
-9. **Data policy:** publishing an emulator derived from ISMIP7 output (to check with ISMIP7 / Denis
+9. **Model choice:** version 0.1.0 releases the `fit_core_gauss_nogy` fit.
+10. **Data policy:** publishing an emulator derived from ISMIP7 output (to check with ISMIP7 / Denis
    Felikson).
 
 ## License
