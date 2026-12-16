@@ -9,3 +9,4 @@
 ^data$
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^registry$
