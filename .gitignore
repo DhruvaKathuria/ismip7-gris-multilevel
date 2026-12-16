@@ -1,0 +1,7 @@
+.Rproj.user
+.Rhistory
+.RData
+.DS_Store
+data/
+*.tar.gz
+ismip7grismultilevel.Rcheck/

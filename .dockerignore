@@ -1,0 +1,7 @@
+.git
+.github
+data
+*.Rcheck
+*.tar.gz
+.DS_Store
+.Rproj.user

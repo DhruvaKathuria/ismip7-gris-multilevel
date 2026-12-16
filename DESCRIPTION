@@ -1,0 +1,18 @@
+Package: ismip7grismultilevel
+Title: FACTS Module for Greenland Sea-Level Change from an ISMIP7 GSAT Emulator
+Version: 0.1.0
+Authors@R: c(
+    person("Dhruva", "Kathuria", role = c("aut", "cre"), email = "kathuria.dhruva@gmail.com"),
+    person("Denis", "Felikson", role = "aut"))
+Description: Projects the Greenland ice-sheet contribution to global mean sea-level change
+    from global mean surface air temperature (GSAT) samples, using a Bayesian multilevel
+    spline emulator of the annual mass-loss rate fitted to the ISMIP7 SSP5-8.5 runs
+    (22 ice-sheet models x 2 GCMs). Reads FACTS climate-step files and writes FACTS
+    global mean sea-level projections.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports: ncdf4
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+RoxygenNote: 7.3.3

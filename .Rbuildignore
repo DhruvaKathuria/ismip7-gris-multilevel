@@ -1,0 +1,11 @@
+^data-raw$
+^Dockerfile$
+^\.dockerignore$
+^\.github$
+^justfile$
+^README\.md$
+^CHANGELOG\.md$
+^LICENSE\.md$
+^data$
+^.*\.Rproj$
+^\.Rproj\.user$
