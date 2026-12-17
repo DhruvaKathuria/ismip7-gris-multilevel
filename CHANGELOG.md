@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-16
+
 ### Added
 
 - Initial FACTS module: Greenland global mean sea-level projections from FACTS climate-step GSAT
@@ -16,3 +18,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optional `--pipeline-id` (recorded in the output `history` attribute).
 - Draft FACTS module registry entry (`registry/ismip7_gris_multilevel_module.yaml`).
 - Dockerfile and GitHub Actions for the container image and `R CMD check`.
+
+[Unreleased]: https://github.com/DhruvaKathuria/ismip7-gris-multilevel/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/DhruvaKathuria/ismip7-gris-multilevel/releases/tag/v0.1.0
