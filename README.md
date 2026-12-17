@@ -4,10 +4,9 @@ A [FACTS](https://fact-sealevel.github.io/module_contributor_docs/) sea-level mo
 **Greenland ice sheet's contribution to global mean sea-level change** from global mean surface air
 temperature (GSAT) samples.
 
-It uses a Bayesian multilevel spline emulator of the annual Greenland mass-loss rate. The emulator is
-fitted (brms, `fit_core_gauss_nogy`) to the ISMIP7 SSP5-8.5 Greenland runs: 22 ice-sheet models
-forced by 2 GCMs (CESM2-WACCM, MRI-ESM2-0), giving 44 runs. The module produces global mean
-sea-level output only; it does not produce relative or local sea-level output.
+It uses a Bayesian multilevel emulator of the annual Greenland mass-loss rate. The emulator is
+fitted to the ISMIP7 SSP5-8.5 Greenland runs forced by 2 GCMs (CESM2-WACCM, MRI-ESM2-0). The module produces global mean
+sea-level output only.
 
 ## Usage
 
