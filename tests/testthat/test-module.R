@@ -67,8 +67,25 @@ test_that("CLI writes the FACTS GMSL layout", {
   expect_equal(as.vector(ncdf4::ncvar_get(nc, "year")), seq(2020, 2300, 20))
   expect_equal(ncdf4::ncatt_get(nc, 0, "scenario")$value, "ssp585")
   expect_equal(ncdf4::ncatt_get(nc, 0, "baseyear")$value, 2005)
-  expect_match(ncdf4::ncatt_get(nc, 0, "history")$value, "(pipeline abc)", fixed = TRUE)
+  expect_equal(ncdf4::ncatt_get(nc, 0, "calibration")$value, "uncalibrated")
+  expect_match(ncdf4::ncatt_get(nc, 0, "history")$value, "(uncalibrated emulator) (pipeline abc)", fixed = TRUE)
   x <- ncdf4::ncvar_get(nc, v, collapse_degen = FALSE)
   expect_equal(dim(x), c(1L, 1L, 15L, 5L))
   expect_false(anyNA(x))
+})
+
+test_that("--calibration selects the emulator and rejects unavailable or unknown values", {
+  years <- 1850:2300
+  g <- outer(1:2, years, function(s, y) ifelse(y <= 1900, 0, 1 + s * (y - 1900) / 200))
+  cf <- make_climate(tempfile(fileext = ".nc"), years, g)
+  args <- c(paste0("--climate-data-file=", cf), "--nsamps=2", "--pyear-step=50")
+  out1 <- tempfile(fileext = ".nc"); out2 <- tempfile(fileext = ".nc")
+  p1 <- main(c(args, paste0("--output-gslr-file=", out1)))
+  p2 <- main(c(args, paste0("--output-gslr-file=", out2), "--calibration=uncalibrated"))
+  expect_equal(p1$slc, p2$slc)
+  expect_error(main(c(args, paste0("--output-gslr-file=", out1), "--calibration=calibrated")),
+               "calibrated emulator is not available yet")
+  expect_error(main(c(args, paste0("--output-gslr-file=", out1), "--calibration=foo")),
+               "calibration must be one of")
+  expect_error(load_emulator(calibration = "calibrated"), "not available yet")
 })

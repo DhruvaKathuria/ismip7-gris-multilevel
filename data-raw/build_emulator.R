@@ -1,6 +1,6 @@
 # NOTE: copied from the ice-sheets repo (analysis/ismip7_gsat_brms/12_build_standalone_predictor.R).
 # It must be run from the ice-sheets repo root: it needs the brms fit (fit_core_gauss_nogy.rds) and
-# predict_greenland_gsat.R there. Copy its three output CSVs (gzip the draws) into inst/extdata/.
+# predict_greenland_gsat.R there. Copy its three output CSVs (gzip the draws) into inst/extdata/uncalibrated/.
 
 ###############################################################
 # Builder: export any brms GSAT emulator fit to the CSV files read by predict_greenland_gsat.R

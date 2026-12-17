@@ -4,10 +4,14 @@
 \alias{load_emulator}
 \title{Load the GSAT -> Greenland mass-loss emulator}
 \usage{
-load_emulator(dir = system.file("extdata", package = "ismip7grismultilevel"))
+load_emulator(dir = NULL, calibration = "uncalibrated")
 }
 \arguments{
-\item{dir}{Directory holding the emulator files. Defaults to the copy bundled with the package.}
+\item{dir}{Directory holding the emulator files. If `NULL` (the default), the copy bundled with
+the package for `calibration` is used.}
+
+\item{calibration}{Bundled emulator version: `"uncalibrated"` or `"calibrated"`. Only
+`"uncalibrated"` is bundled at present. Ignored when `dir` is given.}
 }
 \value{
 A list with the GSAT grid, basis matrix `B`, draws matrix `theta`, units, unit

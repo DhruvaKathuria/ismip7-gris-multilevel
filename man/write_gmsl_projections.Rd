@@ -4,7 +4,15 @@
 \alias{write_gmsl_projections}
 \title{Write GMSL projections in the FACTS layout}
 \usage{
-write_gmsl_projections(file, slc, years, scenario, baseyear, pipeline_id = "")
+write_gmsl_projections(
+  file,
+  slc,
+  years,
+  scenario,
+  baseyear,
+  pipeline_id = "",
+  calibration = "uncalibrated"
+)
 }
 \arguments{
 \item{file}{Output NetCDF path.}
@@ -16,6 +24,9 @@ write_gmsl_projections(file, slc, years, scenario, baseyear, pipeline_id = "")
 \item{scenario, baseyear}{Recorded as global attributes.}
 
 \item{pipeline_id}{Optional FACTS pipeline ID, recorded in the `history` attribute.}
+
+\item{calibration}{Emulator version (`"uncalibrated"` or `"calibrated"`), recorded as the
+`calibration` global attribute and in `history`.}
 }
 \description{
 Writes `sea_level_change` (float64, mm, relative to `baseyear`) with dimensions

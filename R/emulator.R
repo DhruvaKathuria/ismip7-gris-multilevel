@@ -6,11 +6,15 @@
 #' (posterior draws of the coefficients, in mm SLE / yr). For run u and draw d,
 #' `rate(T) = sum_k theta_d[param_k] * B_\{basis_k\}(T)`.
 #'
-#' @param dir Directory holding the emulator files. Defaults to the copy bundled with the package.
+#' @param dir Directory holding the emulator files. If `NULL` (the default), the copy bundled with
+#'   the package for `calibration` is used.
+#' @param calibration Bundled emulator version: `"uncalibrated"` or `"calibrated"`. Only
+#'   `"uncalibrated"` is bundled at present. Ignored when `dir` is given.
 #' @return A list with the GSAT grid, basis matrix `B`, draws matrix `theta`, units, unit
 #'   attributes `info` and per-unit basis/parameter indices `idx`.
 #' @export
-load_emulator <- function(dir = system.file("extdata", package = "ismip7grismultilevel")) {
+load_emulator <- function(dir = NULL, calibration = "uncalibrated") {
+  if (is.null(dir)) dir <- bundled_emulator_dir(calibration)
   find <- function(stem) {
     f <- file.path(dir, paste0(stem, c(".csv", ".csv.gz")))
     f <- f[file.exists(f)]
@@ -32,6 +36,26 @@ load_emulator <- function(dir = system.file("extdata", package = "ismip7grismult
   })
   list(gsat = basis$gsat, B = B, theta = theta, units = units,
        info = map[!duplicated(map$unit), c("unit", attr_cols), drop = FALSE], idx = idx)
+}
+
+calibrations <- c("uncalibrated", "calibrated")
+
+check_calibration <- function(calibration) {
+  if (!is.character(calibration) || length(calibration) != 1L || !calibration %in% calibrations) {
+    stop(sprintf("calibration must be one of %s, not '%s'",
+                 paste0("'", calibrations, "'", collapse = ", "), paste(calibration, collapse = ",")),
+         call. = FALSE)
+  }
+  calibration
+}
+
+bundled_emulator_dir <- function(calibration) {
+  dir <- system.file("extdata", check_calibration(calibration), package = "ismip7grismultilevel")
+  if (!nzchar(dir)) {
+    stop(sprintf("The %s emulator is not available yet in this version of the module", calibration),
+         call. = FALSE)
+  }
+  dir
 }
 
 #' Rate curve (mm SLE / yr) on the emulator GSAT grid for one run and one posterior draw

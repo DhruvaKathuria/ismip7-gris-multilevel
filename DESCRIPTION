@@ -1,6 +1,6 @@
 Package: ismip7grismultilevel
 Title: FACTS Module for Greenland Sea-Level Change from an ISMIP7 GSAT Emulator
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: c(
     person("Dhruva", "Kathuria", role = c("aut", "cre"), email = "kathuria.dhruva@gmail.com"),
     person("Denis", "Felikson", role = "aut"))

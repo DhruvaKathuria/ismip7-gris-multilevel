@@ -6,7 +6,7 @@
 # None. The emulator (spline basis, coefficient map and 2000 posterior draws) is bundled in the
 # container image; see the module README for how it is generated.
 module_name: "ismip7-gris-multilevel"
-container_image: "ghcr.io/dhruvakathuria/ismip7-gris-multilevel:0.1.0"
+container_image: "ghcr.io/dhruvakathuria/ismip7-gris-multilevel:0.2.0"
 command: "main"
 uses_climate_file: true
 climate_file_required: true
@@ -62,6 +62,12 @@ arguments:
       optional: true
       default_value: 1900
       help: "End year of the period each GSAT sample is re-centred on."
+    - name: "calibration"
+      type: "str"
+      source: "module_inputs.options.calibration"
+      optional: true
+      default_value: "uncalibrated"
+      help: "Emulator version: 'uncalibrated' or 'calibrated' (calibrated not available yet)."
   inputs:
     - name: "climate-data-file"
       type: "file"

@@ -11,7 +11,8 @@ cli_options <- list(
   list(name = "baseyear", default = "2005", type = "int", help = "Year to which projections are referenced (zero)"),
   list(name = "refyear-start", default = "1850", type = "int", help = "Start of the GSAT reference period"),
   list(name = "refyear-end", default = "1900", type = "int", help = "End of the GSAT reference period"),
-  list(name = "emulator-dir", default = "", help = "Directory with emulator_*.csv files [default: bundled emulator]")
+  list(name = "calibration", default = "uncalibrated", help = "Emulator version: 'uncalibrated' or 'calibrated' (not available yet)"),
+  list(name = "emulator-dir", default = "", help = "Directory with emulator_*.csv files; overrides the bundled --calibration emulator")
 )
 
 cli_usage <- function() {
@@ -73,13 +74,15 @@ main <- function(args = commandArgs(trailingOnly = TRUE)) {
   o <- parse_cli(args)
   if (o$pyear_end < o$pyear_start || o$pyear_step < 1) stop("Invalid projection years", call. = FALSE)
   if (o$nsamps < 1) stop("--nsamps must be positive", call. = FALSE)
+  check_calibration(o$calibration)
   pyears <- seq.int(o$pyear_start, o$pyear_end, by = o$pyear_step)
 
-  emu <- if (nzchar(o$emulator_dir)) load_emulator(o$emulator_dir) else load_emulator()
+  emu <- load_emulator(if (nzchar(o$emulator_dir)) o$emulator_dir, o$calibration)
   climate <- read_climate(o$climate_data_file, o$scenario, o$refyear_start, o$refyear_end)
   p <- project_gris(climate, emu, o$nsamps, o$seed, o$baseyear, pyears)
-  write_gmsl_projections(o$output_gslr_file, p$slc, p$years, o$scenario, o$baseyear, o$pipeline_id)
-  message(sprintf("ismip7-gris-multilevel: %d samples x %d years (%d-%d), %d emulated runs -> %s",
-                  o$nsamps, length(pyears), min(pyears), max(pyears), length(emu$units), o$output_gslr_file))
+  write_gmsl_projections(o$output_gslr_file, p$slc, p$years, o$scenario, o$baseyear, o$pipeline_id,
+                         o$calibration)
+  message(sprintf("ismip7-gris-multilevel (%s): %d samples x %d years (%d-%d), %d emulated runs -> %s",
+                  o$calibration, o$nsamps, length(pyears), min(pyears), max(pyears), length(emu$units), o$output_gslr_file))
   invisible(p)
 }

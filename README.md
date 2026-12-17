@@ -27,9 +27,18 @@ Options:
   --baseyear INTEGER       Year to which projections are referenced (zero)  [default: 2005]
   --refyear-start INTEGER  Start of the GSAT reference period  [default: 1850]
   --refyear-end INTEGER    End of the GSAT reference period  [default: 1900]
-  --emulator-dir TEXT      Directory with emulator_*.csv files [default: bundled emulator]
+  --calibration TEXT       Emulator version: 'uncalibrated' or 'calibrated' (not available yet)  [default: uncalibrated]
+  --emulator-dir TEXT      Directory with emulator_*.csv files; overrides the bundled --calibration emulator
   --help                   Show this message and exit.
 ```
+
+**Calibration:** `--calibration` selects which bundled emulator is used:
+- `uncalibrated` (default): the emulator fitted directly to the ISMIP7 runs.
+- `calibrated`: reserved for a calibrated emulator that will be added in a later version. Selecting
+  it now stops with an error.
+
+Any other value is an error. If `--emulator-dir` is given, the emulator files are read from that
+directory instead, and `--calibration` only labels the output.
 
 **Input:** a FACTS climate-step NetCDF4 file containing `surface_temperature` with `years` and
 `samples` dimensions. The variable can be in a scenario group (as in the pooled FaIR `climate.nc`)
@@ -43,7 +52,7 @@ with these dimensions:
 - `budget_term = "icesheets"`
 - `source_region = "gis"`
 
-It also has global attributes `scenario` and `baseyear`.
+It also has global attributes `scenario`, `baseyear` and `calibration`.
 
 ### Docker
 
@@ -64,6 +73,7 @@ docker run --rm \
   --climate-data-file=/input/climate.nc \
   --output-gslr-file=/output/gris_gslr.nc \
   --nsamps=2000 --seed=1234 --baseyear=2005 \
+  --calibration=uncalibrated \
   --pyear-start=2020 --pyear-end=2300 --pyear-step=10
 ```
 
@@ -85,8 +95,11 @@ The `just` targets are:
 - `just check`: runs `R CMD check`.
 - `just validate`: runs documentation, tests and check.
 
-The emulator is bundled in `inst/extdata/` (`emulator_basis.csv`, `emulator_map.csv`,
-`emulator_draws.csv.gz`). It can be rebuilt from a brms fit with `data-raw/build_emulator.R`.
+The emulators are bundled in `inst/extdata/<calibration>/`, one folder per `--calibration` value.
+Each folder holds `emulator_basis.csv`, `emulator_map.csv` and `emulator_draws.csv.gz`. Only
+`inst/extdata/uncalibrated/` exists at present. To add the calibrated emulator, put the same three
+files in `inst/extdata/calibrated/`. The uncalibrated emulator can be rebuilt from a brms fit with
+`data-raw/build_emulator.R`.
 
 ## License
 
