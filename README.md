@@ -9,33 +9,6 @@ fitted (brms, `fit_core_gauss_nogy`) to the ISMIP7 SSP5-8.5 Greenland runs: 22 i
 forced by 2 GCMs (CESM2-WACCM, MRI-ESM2-0), giving 44 runs. The module produces global mean
 sea-level output only; it does not produce relative or local sea-level output.
 
-## Method
-
-The model for the annual mass-loss rate is:
-
-```
-y ~ s(temp_s) + s(temp_s, model, bs = "fs", k = 8, m = 1) + (1 + temp_s | model_GCM)
-```
-
-`y` is the annual mass-loss rate (mm/yr GMSL equivalent) and `temp_s` is GSAT relative to 1850–1900.
-The fitted model has a common GSAT curve, a curve for each ice-sheet model, and a linear offset for
-each model × GCM run. The rate in year *y* is the change from *y*−1 to *y*.
-
-Each output sample *i* is built as follows:
-
-1. **Climate:** use FACTS climate sample *i*. This keeps the correlation with other modules. If
-   `--nsamps` is larger than the number of climate samples, the climate samples are recycled.
-2. **Run:** assign one of the 44 emulated runs (ice-sheet model × GCM). Runs are stratified: every
-   run is used equally often (±1), in shuffled order. That gives equal weight to each ice-sheet model
-   and a 50/50 split between the two GCMs.
-3. **Posterior draw:** pick one of the 2000 posterior draws at random. Each draw gives a
-   posterior-mean rate (no residual noise).
-4. **Cumulate:** evaluate the run's rate curve at each year's GSAT by linear interpolation on a
-   0.05 K grid. Sum the annual rates and express the result relative to `--baseyear`.
-
-The emulator is bundled in `inst/extdata/` (`emulator_basis.csv`, `emulator_map.csv`,
-`emulator_draws.csv.gz`). It can be rebuilt from a brms fit with `data-raw/build_emulator.R`.
-
 ## Usage
 
 ```
@@ -112,39 +85,8 @@ The `just` targets are:
 - `just check`: runs `R CMD check`.
 - `just validate`: runs documentation, tests and check.
 
-## Open questions for the FACTS team
-
-1. **Missing GSAT values:** NaN values in the climate input are filled with the previous year's value
-   (with a warning). Is this acceptable, or should the module error or propagate NaN?
-2. **GSAT above the emulator grid (currently 14.5 K):** values above the top of the grid are clamped
-   silently, so the rate stays at its 14.5 K value. Options are:
-   - **(a)** rebuild the emulator on a wider grid (e.g. 0.5–25 K). This is cheap and uses the fitted
-     spline's own extrapolation. Combine it with an error if GSAT exceeds the new maximum.
-   - **(b)** keep clamping.
-   - **(c)** extend the rate linearly beyond the grid.
-
-   What does FACTS prefer for out-of-range inputs? Note that the training data only reach about
-   9.6 K for MRI-ESM2-0 runs, so everything above that is already extrapolation. GSAT below 0.5 K is
-   also clamped, with a warning.
-3. **GCM weighting:** only 2 GCMs drive the ISMIP7 runs, and they are weighted 50/50. Is that
-   appropriate?
-4. **Possible double counting:** the spread between the GCM-forced runs may partly overlap with
-   FaIR's climate uncertainty.
-5. **Smoothing mismatch:** the emulator was trained on unsmoothed annual GCM GSAT, while fair2-climate
-   smooths its `climate.nc` and `gsat.nc` output by default (`--smooth-win=19` years). Should this
-   module be run with `--smooth-win=1`, or is the smoothed input acceptable?
-6. **facts-total compatibility:** the output uses the new GMSL layout (as the docs ask for new
-   modules), which facts-total does not read yet. In an FEB experiment, the automatic totaling step
-   (facts-total 0.2.1) fails on this file (`KeyError: No variable named 'years'`). Should the module
-   also write a legacy-layout file (`samples`, `years`, `locations`) for facts-total until it is
-   updated, or will facts-total support the new layout soon?
-7. **Base years before 2015:** projections for years before 2015 are emulated from historical GSAT
-   (around 1 K, near the training edge of about 1.05 K).
-8. **Input data location:** the emulator (~3 MB) is bundled in the package and image rather than
-   published on Zenodo. Is that acceptable?
-9. **Model choice:** version 0.1.0 releases the `fit_core_gauss_nogy` fit.
-10. **Data policy:** publishing an emulator derived from ISMIP7 output (to check with ISMIP7 / Denis
-   Felikson).
+The emulator is bundled in `inst/extdata/` (`emulator_basis.csv`, `emulator_map.csv`,
+`emulator_draws.csv.gz`). It can be rebuilt from a brms fit with `data-raw/build_emulator.R`.
 
 ## License
 
